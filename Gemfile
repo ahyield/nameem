@@ -88,7 +88,7 @@ group :development, :rubocop do
   gem "bundler-audit", require: false
   gem "erb_lint", require: false
   gem "rack-mini-profiler"
-  gem "rubocop", "~> 1.92", require: false
+  gem "rubocop", "~> 1.93", require: false
   gem "rubocop-lsp", "~> 0.1.6"
   gem "rubocop-rails", require: false
   gem "rubocop-rspec", require: false
