@@ -4,7 +4,7 @@ Arabic-language article publishing platform. "A minor wound on the arm of the ab
 
 ## Tech Stack
 
-- **Ruby 4.0.8 / Rails 8.2** (edge, from GitHub main)
+- **Ruby 4.0.10 / Rails 8.2** (edge, from GitHub main)
 - **MySQL 8.0** with binary UUIDs for articles
 - **Hotwire** (Turbo + Stimulus) — no SPA, no React
 - **Tailwind CSS 3.4** (`tailwindcss-rails`, `config/tailwind.config.js`) with RTL layout (`dir="rtl"`)
