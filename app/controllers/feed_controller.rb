@@ -24,7 +24,7 @@ class FeedController < ApplicationController
   end
 
   def picked_feed
-    @pagy, @articles = pagy(Article.picked.order(published_at: :desc))
+    @pagy, @articles = pagy(Article.published.picked.order(published_at: :desc))
 
     respond_to do |format|
       format.turbo_stream

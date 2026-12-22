@@ -24,6 +24,30 @@ RSpec.describe "Suspended users" do
     expect(ArticleLike.count + CommentLike.count).to eq(0)
   end
 
+  it "cannot follow, bookmark or report" do
+    post user_follow_path(slug: author), as: :turbo_stream
+    expect(response).to have_http_status(:forbidden)
+
+    post user_bookmark_article_path(slug: author, uuid: article), as: :turbo_stream
+    expect(response).to have_http_status(:forbidden)
+
+    post reports_path, params: { reportable_type: "Article", reportable_id: article.uuid, report: { reason: "spam" } },
+                       as:     :turbo_stream
+    expect(response).to have_http_status(:forbidden)
+
+    expect(Follow.count + Bookmark.count + Report.count).to eq(0)
+  end
+
+  it "can still unfollow and remove bookmarks" do
+    create(:follow, follower: suspended, followable: author)
+    create(:bookmark, user: suspended, article:)
+
+    delete user_unfollow_path(slug: author), as: :turbo_stream
+    delete user_unbookmark_article_path(slug: author, uuid: article), as: :turbo_stream
+
+    expect(Follow.count + Bookmark.count).to eq(0)
+  end
+
   it "cannot publish" do
     draft = create(:article, :draft, user: suspended)
 
