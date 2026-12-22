@@ -77,8 +77,10 @@ class Article < ApplicationRecord
     changes
   end
 
+  before_save :stamp_published_at, if: :published?
+
   def publish
-    update_column(:published, true)
+    update(published: true)
   end
 
   def unpublish
@@ -110,6 +112,11 @@ class Article < ApplicationRecord
   after_update :notify_on_feature_or_pick
 
   private
+
+  # Lists and dates rely on it, however the article gets published
+  def stamp_published_at
+    self.published_at ||= Time.current
+  end
 
   def notify_on_feature_or_pick
     actions = editorial_actions

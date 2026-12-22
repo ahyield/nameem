@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_22_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_22_120000) do
   create_table "action_text_rich_texts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.text "body", size: :long
@@ -205,7 +205,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_22_100000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.datetime "read_at"
+    t.string "network", limit: 64
     t.index ["user_id"], name: "index_page_views_on_user_id"
+    t.index ["viewable_type", "viewable_id", "network", "created_at"], name: "index_page_views_on_viewable_and_network"
     t.index ["viewable_type", "viewable_id", "visitor_id"], name: "index_page_views_uniqueness", unique: true
     t.index ["viewable_type", "viewable_id"], name: "index_page_views_on_viewable_type_and_viewable_id"
   end

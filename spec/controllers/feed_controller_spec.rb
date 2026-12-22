@@ -5,7 +5,7 @@ RSpec.describe FeedController do
 
   before do
     create_list(:article, 10, :published, user:)
-    create_list(:article, 5, :picked, user:)
+    create_list(:article, 5, :published, :picked, user:)
     create_list(:article, 5, :featured, user:)
     create_list(:user, 6, :picked)
 
@@ -57,8 +57,18 @@ RSpec.describe FeedController do
 
     it "assigns the most recently picked articles to @articles" do
       get :picked_feed, format: :turbo_stream
-      expected_articles = Article.picked.order(published_at: :desc).limit(20)
+      expected_articles = Article.published.picked.order(published_at: :desc).limit(20)
       expect(assigns(:articles)).to match_array(expected_articles)
+    end
+  end
+
+  describe "GET #picked_feed with a picked draft" do
+    it "leaves it out" do
+      draft = create(:article, :draft, :picked, user:, published_at: nil)
+
+      get :picked_feed, format: :turbo_stream
+      expect(response).to be_successful
+      expect(assigns(:articles)).not_to include(draft)
     end
   end
 

@@ -4,8 +4,8 @@ class Trending
   module ScoreSql
     DECAY = "POW(0.5, TIMESTAMPDIFF(MINUTE, %<at>s, :now) / :half_life)".freeze
     FRAGMENTS = {
-      views:     "SUM(:open * #{format(DECAY, at: 'page_views.created_at')} + CASE WHEN page_views.read_at IS NULL " \
-                 "THEN 0 ELSE :read * #{format(DECAY, at: 'page_views.read_at')} END)",
+      views:     "SUM(:open * #{format(DECAY, at: 'visits.opened_at')} + CASE WHEN visits.read_at IS NULL " \
+                 "THEN 0 ELSE :read * #{format(DECAY, at: 'visits.read_at')} END)",
       likes:     "SUM(:like * #{format(DECAY, at: 'article_likes.created_at')})",
       bookmarks: "SUM(:save * #{format(DECAY, at: 'bookmarks.created_at')})",
       comments:  "SUM(:comment * #{format(DECAY, at: 'commenters.last_at')})"
