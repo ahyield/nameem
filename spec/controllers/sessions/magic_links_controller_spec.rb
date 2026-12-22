@@ -74,6 +74,34 @@ RSpec.describe Sessions::MagicLinksController do
       end
     end
 
+    context "when changing to a new address" do
+      let(:magic_link) { create(:magic_link, :confirm_email, user:, email: "new@example.com") }
+      let!(:old_email) { user.email }
+
+      before do
+        sign_in user
+        cookies.signed[:pending_authentication_token] = magic_link.email
+      end
+
+      it "moves the account to it, tells the old address and keeps the session", :queued_jobs do
+        expect { post :create, params: { code: magic_link.code } }
+          .to have_enqueued_mail(AccountMailer, :email_changed).with(user, old_email:)
+
+        expect(user.reload).to have_attributes(email: "new@example.com", confirmed: true)
+        expect(user.sessions.count).to eq(1)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it "keeps the old address if someone else took the new one meanwhile" do
+        create(:user, email: "new@example.com")
+
+        post :create, params: { code: magic_link.code }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(user.reload).to have_attributes(email: old_email, confirmed: true)
+      end
+    end
+
     context "with expired code" do
       let!(:magic_link) { create(:magic_link, :expired, user: user) }
 
@@ -116,6 +144,7 @@ RSpec.describe Sessions::MagicLinksController do
 
         expect(response).to render_template(:show)
         expect(response).to have_http_status(:unprocessable_entity)
+        expect(MagicLink.exists?(magic_link.id)).to be(true)
       end
     end
 

@@ -1,7 +1,10 @@
 class BookmarksController < ApplicationController
+  before_action :refuse_suspended_user, only: :create
   before_action :set_article
 
   def create
+    authorize @article, :interact?
+
     current_user.bookmarks.create(article: @article)
     @bookmarked = true
     @size = params[:size] || "w-6 h-6"

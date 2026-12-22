@@ -1,4 +1,5 @@
 class ReportsController < ApplicationController
+  before_action :refuse_suspended_user
   rate_limit to: 10, within: 1.hour, by: -> { current_user.id }, with: -> { head :too_many_requests }
 
   def create

@@ -3,6 +3,7 @@ class CommentsController < ApplicationController
   before_action :set_article
 
   def create
+    authorize @article, :interact?
     return head :forbidden unless @article.comments_enabled?
 
     @comment = @article.comments.build(comment_params)

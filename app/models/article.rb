@@ -77,8 +77,10 @@ class Article < ApplicationRecord
     changes
   end
 
+  before_save :stamp_published_at, if: :published?
+
   def publish
-    update_column(:published, true)
+    update(published: true)
   end
 
   def unpublish
@@ -87,6 +89,16 @@ class Article < ApplicationRecord
 
   def draft?
     !published?
+  end
+
+  # Signed key that opens a draft for anyone who has it, so the author can share it for review
+  # (see ArticleLinksHelper#share_link_url). It can't be guessed or worked out from the article's address.
+  def draft_key
+    signed_id(purpose: :draft_link)
+  end
+
+  def draft_key?(key)
+    key.present? && self.class.find_signed(key.to_s, purpose: :draft_link) == self
   end
 
   def pick
@@ -100,6 +112,11 @@ class Article < ApplicationRecord
   after_update :notify_on_feature_or_pick
 
   private
+
+  # Lists and dates rely on it, however the article gets published
+  def stamp_published_at
+    self.published_at ||= Time.current
+  end
 
   def notify_on_feature_or_pick
     actions = editorial_actions

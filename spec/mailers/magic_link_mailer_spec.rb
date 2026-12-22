@@ -12,6 +12,11 @@ RSpec.describe MagicLinkMailer do
       expect(mail.reply_to).to eq(["support@nameem.com"])
     end
 
+    it "goes to the new address when changing email" do
+      link = create(:magic_link, :confirm_email, email: "new@example.com")
+      expect(described_class.verification_code(link).to).to eq(["new@example.com"])
+    end
+
     it "includes the code in the subject and body" do
       expect(mail.subject).to include(magic_link.code)
       expect(mail.html_part.body.decoded).to include(magic_link.code)

@@ -74,6 +74,16 @@ RSpec.describe ArticleBodyHelper do
     expect(html).to eq(%(<hr><p>بعد</p><hr><h2>عنوان</h2>))
   end
 
+  it "keeps video players and drops any other frame" do
+    videos = ["https://www.youtube.com/embed/dQw4w9WgXcQ", "https://player.vimeo.com/video/76979871?h=8272103f6e"]
+    others = ["https://example.org/embed", "https://www.youtube.com.example.org/embed/x", "https://www.youtube.com/redirect?q=x",
+              "http://www.youtube.com/embed/x", "//example.org", ""]
+    html = (videos + others).map { |src| %(<figure><iframe src="#{src}"></iframe></figure>) }.join
+
+    expect(body(html).css("iframe").pluck("src")).to eq(videos)
+    expect(body("<iframe></iframe>").at_css("iframe")).to be_nil
+  end
+
   it "still strips anything unsafe" do
     fragment = body(%(<p onclick="x()">نص</p><script>alert(1)</script><img src="x.jpg" onerror="alert(1)">))
 

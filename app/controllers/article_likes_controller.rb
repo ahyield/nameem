@@ -3,6 +3,8 @@ class ArticleLikesController < ApplicationController
   before_action :set_article
 
   def create
+    authorize @article, :interact?
+
     if @article.user == current_user
       head :unprocessable_content
       return

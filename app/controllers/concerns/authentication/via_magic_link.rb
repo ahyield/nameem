@@ -5,7 +5,7 @@ module Authentication
     private
 
     def redirect_to_magic_link_verification(magic_link)
-      write_pending_authentication_cookie(magic_link.user.email)
+      write_pending_authentication_cookie(magic_link.email)
       redirect_to session_magic_link_path
     end
 

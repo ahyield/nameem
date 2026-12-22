@@ -30,14 +30,14 @@
     },
     {
       "warning_type": "SQL Injection",
-      "fingerprint": "7e64e6ce827da4fcc3edd27a068009867a94671826202b4bb5cf0bd0ad0be22a",
+      "fingerprint": "a5fb344a01c073d02afc88eb969c743c389b1feb57ea75cc09e8f0eeac1a6f39",
       "file": "app/controllers/search_controller.rb",
       "line": 79,
       "note": "False positive: only the hardcoded NORMALIZE_SQL template and literal column names are interpolated; the search terms are bound as :ft and :like parameters."
     },
     {
       "warning_type": "SQL Injection",
-      "fingerprint": "aa798d567bf04fb6ce6d7f677548cf2cfba566a03b2fdc9ddda2141d6dae098c",
+      "fingerprint": "ee52dffbddd8f0d3001193f3309e0211907134c1e82f4fa44f58df6f555f49da",
       "file": "app/controllers/search_controller.rb",
       "line": 35,
       "note": "False positive: only the hardcoded NORMALIZE_SQL template and literal column names are interpolated; the search terms are bound as :ft and :like parameters."
@@ -51,7 +51,7 @@
     },
     {
       "warning_type": "SQL Injection",
-      "fingerprint": "eb623e2840ae076fb2bef145818cb8bcd37c84322ac666f63629c21826fbd672",
+      "fingerprint": "bddf4b9e399edbd515b546f1d31ec146990a876531cc060f643e75ae14a80a02",
       "file": "app/controllers/search_controller.rb",
       "line": 32,
       "note": "False positive: only the hardcoded NORMALIZE_SQL template and literal column names are interpolated; the search terms are bound as :ft and :like parameters."

@@ -14,15 +14,8 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.find_by(email: sign_up_params[:email])
 
-    if @user&.confirmed?
-      flash.now[:error] = "هذا المستخدم موجود بالفعل"
-      render :new, status: :unprocessable_content
-    elsif valid_captcha?(model: @user)
-      user = User.find_or_create_by(email: sign_up_params[:email])
-      # The profile isn't complete yet, so set the flag without running profile validations
-      user.update_column(:email_weekly, sign_up_params[:email_weekly] != "0")
-      magic_link = user.send_magic_link(purpose: :sign_up)
-      redirect_to_magic_link_verification(magic_link)
+    if valid_captcha?(model: @user)
+      redirect_to_magic_link_verification(send_code)
     else
       flash.now[:error] = "فشل التحقق من الكابتشا"
       render :new, status: :unprocessable_content
@@ -30,6 +23,17 @@ class RegistrationsController < ApplicationController
   end
 
   private
+
+  # Someone who already has an account gets a sign-in code, and the page answers the same either way,
+  # so it doesn't tell who is registered
+  def send_code
+    return @user.send_magic_link(purpose: :sign_in) if @user&.confirmed?
+
+    user = @user || User.create(email: sign_up_params[:email])
+    # The profile isn't complete yet, so set the flag without running profile validations
+    user.update_column(:email_weekly, sign_up_params[:email_weekly] != "0")
+    user.send_magic_link(purpose: :sign_up)
+  end
 
   def sign_up_params
     params[:sign_up]

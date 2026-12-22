@@ -28,11 +28,13 @@ RSpec.describe RegistrationsController do
         allow(controller).to receive(:valid_captcha?).and_return(true)
       end
 
-      it "renders the new template with an error" do
-        post :create, params: { sign_up: { email: user.email } }
-        expect(response).to render_template(:new)
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(flash.now[:error]).to eq("هذا المستخدم موجود بالفعل")
+      it "sends a sign-in code and answers as it does for a new address" do
+        post :create, params: { sign_up: { email: user.email, email_weekly: "0" } }
+
+        expect(user.magic_links.sole).to be_sign_in
+        expect(user.reload.email_weekly).to be(true)
+        expect(response).to redirect_to(session_magic_link_path)
+        expect(flash[:error]).to be_nil
       end
     end
 
