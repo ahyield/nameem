@@ -19,6 +19,8 @@ Rails.application.routes.draw do
       delete :unfollow, to: "follows#destroy", defaults: { followable_type: "Tag" }
     end
   end
+  # Takes the place of Active Storage's own route, which comes after the app's
+  post "/rails/active_storage/direct_uploads", to: "direct_uploads#create"
   resources :reports, only: [:create]
   get "email/unsubscribe", to: "email/unsubscribes#show", as: :email_unsubscribe
   post "email/unsubscribe", to: "email/unsubscribes#create"
