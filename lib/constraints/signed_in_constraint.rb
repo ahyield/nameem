@@ -3,7 +3,7 @@ module Constraints
     def matches?(request)
       cookies = ActionDispatch::Request.new(request.env).cookie_jar
       token = cookies[:session_token]
-      token.present? && Session.find_signed(token).present?
+      token.present? && Session.for_token(token).present?
     end
   end
 end
