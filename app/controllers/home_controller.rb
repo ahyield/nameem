@@ -3,7 +3,7 @@ class HomeController < ApplicationController
   before_action :resume_session
 
   def index
-    @picked = Article.picked.order(published_at: :desc).limit(6)
+    @picked = Article.published.picked.order(published_at: :desc).limit(6)
     @pagy, @articles = pagy(Article.published.order(published_at: :desc))
     @users = User.featured.order("RAND()").limit(20)
     @tags = Tag.popular.with_articles.limit(4).includes(:articles)
@@ -17,7 +17,7 @@ class HomeController < ApplicationController
     @pagy, @articles = pagy(Article.most_popular)
 
     respond_to do |format|
-      format.html
+      format.html { redirect_to root_path }
       format.turbo_stream
     end
   end

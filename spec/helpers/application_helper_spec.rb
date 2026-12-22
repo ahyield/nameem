@@ -61,6 +61,10 @@ RSpec.describe ApplicationHelper do
       date = Time.zone.today
       expect(helper.short_date(date)).to eq(I18n.l(date, format: :short, locale: :ar))
     end
+
+    it "is empty without a date" do
+      expect(helper.short_date(nil)).to eq("")
+    end
   end
 
   describe "#reading_time_label" do
