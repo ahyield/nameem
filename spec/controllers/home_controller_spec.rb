@@ -8,7 +8,7 @@ RSpec.describe HomeController do
 
   describe "GET #index" do
     before do
-      create_list(:article, picked_articles_count, :picked, user:)
+      create_list(:article, picked_articles_count, :published, :picked, user:)
       create_list(:article, published_articles_count, :published, user:)
       create_list(:user, featured_users_count, :featured)
     end
@@ -30,6 +30,13 @@ RSpec.describe HomeController do
       expect(assigns(:picked).map(&:picked).uniq).to eq([true])
     end
 
+    it "leaves out picked drafts" do
+      draft = create(:article, :draft, :picked, user:, published_at: 1.day.from_now)
+
+      get :index
+      expect(assigns(:picked)).not_to include(draft)
+    end
+
     it "assigns the most recently published articles to @articles" do
       get :index
       expected_articles = Article.published.order(published_at: :desc).limit(20)
@@ -45,6 +52,11 @@ RSpec.describe HomeController do
   end
 
   describe "GET #published_articles" do
+    it "sends a reader who opens it as a page to the homepage" do
+      get :published_articles
+      expect(response).to redirect_to(root_path)
+    end
+
     it "renders the published_articles template in HTML format" do
       get :published_articles, format: :turbo_stream
       expect(response).to render_template(:published_articles)

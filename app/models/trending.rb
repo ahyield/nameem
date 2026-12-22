@@ -68,14 +68,15 @@ class Trending
     [views, by_user(ArticleLike, :likes), by_user(Bookmark, :bookmarks), comments]
   end
 
-  # Opens and reads, one per visitor; the author's own visits are skipped when we know who they are
+  # Opens and reads, one per person; the author's own visits are skipped when we know who they are
   def views
-    PageView.joins("INNER JOIN articles ON articles.id = page_views.viewable_id")
-            .where(viewable_type: "Article", created_at: @since..)
-            .merge(candidates)
-            .where("page_views.user_id IS NULL OR page_views.user_id <> articles.user_id")
-            .group("page_views.viewable_id")
-            .pluck(Arel.sql("page_views.viewable_id"), score(:views), Arel.sql("COUNT(DISTINCT page_views.visitor_id)"))
+    visits = PageView.joins("INNER JOIN articles ON articles.id = page_views.viewable_id")
+                     .where(viewable_type: "Article", created_at: @since..)
+                     .merge(candidates)
+                     .where("page_views.user_id IS NULL OR page_views.user_id <> articles.user_id")
+                     .by_person
+    PageView.unscoped.from(visits, :visits).group("visits.viewable_id")
+            .pluck(Arel.sql("visits.viewable_id"), score(:views), Arel.sql("COUNT(*)"))
   end
 
   # Likes and saves: one per user, never the author's own

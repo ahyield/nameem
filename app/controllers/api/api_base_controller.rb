@@ -2,9 +2,15 @@ module Api
   class ApiBaseController < ActionController::API
     include ActionController::Helpers
     include ActionController::Cookies
+    include ActionController::RequestForgeryProtection
     include Authentication
     include Pundit::Authorization
     include SuspensionGuard
+
+    # Requests are signed in by cookie, so they have to come from our own pages
+    protect_from_forgery with: :exception, using: :header_or_legacy_token
+    # Rails applies the environment's setting (off in specs) only to ActionController::Base
+    self.allow_forgery_protection = ActionController::Base.allow_forgery_protection
 
     rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
     rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable

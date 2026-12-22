@@ -54,6 +54,11 @@ RSpec.describe UsersController do
   end
 
   describe "GET #articles" do
+    it "sends a reader who opens it as a page to the profile" do
+      get :articles, params: { slug: user.slug }
+      expect(response).to redirect_to(user_path(user))
+    end
+
     it "returns a successful response" do
       get :articles, params: { slug: user.slug }, format: :turbo_stream
       expect(response).to be_successful
@@ -68,6 +73,11 @@ RSpec.describe UsersController do
 
   describe "GET #drafts" do
     before { sign_in user }
+
+    it "sends an author who opens it as a page to their profile" do
+      get :drafts, params: { slug: user.slug }
+      expect(response).to redirect_to(user_path(user))
+    end
 
     it "returns a successful response" do
       get :drafts, params: { slug: user.slug }, format: :turbo_stream

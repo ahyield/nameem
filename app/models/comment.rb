@@ -13,6 +13,7 @@ class Comment < ApplicationRecord
   has_rich_text :body
 
   validates :body, presence: true
+  validate :parent_is_on_the_same_article, if: :parent_id_changed?
 
   scope :top_level, -> { where(parent_id: nil) }
   scope :newest_first, -> { order(created_at: :desc) }
@@ -21,6 +22,11 @@ class Comment < ApplicationRecord
   after_create :notify_author
 
   private
+
+  # Otherwise a reply could show up on another article, even one with its comments closed
+  def parent_is_on_the_same_article
+    errors.add(:parent, :invalid) if parent_id.present? && parent&.article_id != article_id
+  end
 
   def notify_author
     if parent_id.nil?

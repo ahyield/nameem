@@ -18,7 +18,7 @@ class SearchController < ApplicationController
     if @query.present?
       normalized = self.class.normalize_arabic(@query)
       sanitized = Article.sanitize_sql_like(normalized)
-      ft_query = normalized.split.map { |w| "+#{w}*" }.join(" ")
+      ft_query = fulltext_query(normalized)
 
       title_norm = format(NORMALIZE_SQL, "title")
       desc_norm = format(NORMALIZE_SQL, "description")
@@ -66,7 +66,7 @@ class SearchController < ApplicationController
 
     normalized = self.class.normalize_arabic(query)
     sanitized = Article.sanitize_sql_like(normalized)
-    ft_query = normalized.split.map { |w| "+#{w}*" }.join(" ")
+    ft_query = fulltext_query(normalized)
 
     title_norm = format(NORMALIZE_SQL, "title")
     desc_norm = format(NORMALIZE_SQL, "description")
@@ -102,6 +102,12 @@ class SearchController < ApplicationController
   end
 
   private
+
+  # Every word must match, by prefix. Only letters and digits are kept: MySQL reads characters like
+  # + - * ( ) @ % as search operators and rejects the query when they don't add up.
+  def fulltext_query(text)
+    text.scan(/[\p{L}\p{M}\p{N}]+/).map { |word| "+#{word}*" }.join(" ")
+  end
 
   def avatar_url(user)
     Rails.application.routes.url_helpers.rails_blob_path(user.avatar, only_path: true) if user.avatar.attached?

@@ -105,7 +105,7 @@
           <% if current_user.admin? && @author && !@author.suspended? %>
             <label class="flex items-center gap-3 cursor-pointer">
               <%= check_box_tag :suspend_author, "1", false %>
-              إيقاف حساب الكاتب (لا يستطيع النشر أو التعليق أو الإعجاب)
+              إيقاف حساب الكاتب (لا يستطيع النشر أو التفاعل)
             </label>
           <% end %>
         </div>
