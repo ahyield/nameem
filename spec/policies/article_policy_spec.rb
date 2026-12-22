@@ -34,6 +34,14 @@ RSpec.describe ArticlePolicy do
     end
   end
 
+  permissions :interact? do
+    it "waits until the article is published" do
+      expect(policy).to permit(other_user, article)
+      expect(policy).not_to permit(other_user, draft)
+      expect(policy).not_to permit(author, draft)
+    end
+  end
+
   permissions :show? do
     it "shows published articles to everyone" do
       expect(policy).to permit(nil, article)

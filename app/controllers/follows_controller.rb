@@ -1,4 +1,6 @@
 class FollowsController < ApplicationController
+  before_action :refuse_suspended_user, only: :create
+
   def create
     @followable = find_followable
     @follow = Current.user.follows_as_follower.create(followable: @followable)

@@ -45,17 +45,19 @@ class UsersController < ApplicationController
     @pagy, @articles = pagy(@user.articles.published.order(published_at: :desc))
 
     respond_to do |format|
-      format.html
+      format.html { redirect_to user_path(@user) } # the list lives on the profile
       format.turbo_stream
     end
   end
 
   def drafts
     @user = User.friendly.find(params[:slug])
+    authorize @user, :drafts?
+
     @pagy, @articles = pagy(@user.articles.drafts.order(updated_at: :desc))
 
     respond_to do |format|
-      format.html
+      format.html { redirect_to user_path(@user) } # the list lives on the profile
       format.turbo_stream
     end
   end
@@ -141,7 +143,8 @@ class UsersController < ApplicationController
     article = @user.articles.at_link(params[:uuid])
     return render_not_found unless article
 
-    authorize article, :show?
+    # A draft also opens for anyone its author gave the draft link to
+    authorize article, :show? unless article.draft_key?(params[:draft])
     noindex! if article.draft?
     redirect_to(helpers.article_link(article), status: :moved_permanently) if moved?(article)
     article

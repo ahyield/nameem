@@ -53,6 +53,14 @@ RSpec.describe Trending do
     expect(ranked).to eq([saved, read, liked, opened])
   end
 
+  it "counts everyone on one network as one person, unless they're signed in" do
+    crowd = article.tap { |a| 5.times { create(:page_view, viewable: a, network: "home", read_at: 1.hour.ago) } }
+    expect(ranked).to be_empty
+
+    2.times { create(:page_view, viewable: crowd, network: "home", user: create(:user), read_at: 1.hour.ago) }
+    expect(ranked).to eq([crowd])
+  end
+
   it "ignores the author's own views, saves and comments" do
     author = create(:user)
     own = article(author)

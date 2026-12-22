@@ -3,6 +3,8 @@ class CommentLikesController < ApplicationController
   before_action :set_comment
 
   def create
+    authorize @article, :interact?
+
     if @comment.user == current_user
       head :unprocessable_content
       return

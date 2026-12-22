@@ -27,7 +27,6 @@ class ArticlesController < ApplicationController
     @article.comments_enabled = params[:comments_enabled] == "1" if params.key?(:comments_enabled)
     @article.assign_attributes(seo_params)
     @article.published = params[:publish]
-    @article.published_at = DateTime.now if @article.published_at.nil? && @article.published?
 
     if @article.save
       sync_tags(@article, params[:tag_names])

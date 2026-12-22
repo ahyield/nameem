@@ -24,6 +24,20 @@ RSpec.describe PageView do
     end
   end
 
+  describe ".network_for" do
+    it "treats an IPv6 /64 as one network and never contains the address" do
+      home = described_class.network_for("2001:db8:1:2::1")
+
+      expect(described_class.network_for("2001:db8:1:2:ffff::9")).to eq(home)
+      expect(described_class.network_for("2001:db8:1:3::1")).not_to eq(home)
+      expect(home).to match(/\A\h{64}\z/)
+    end
+
+    it "tells IPv4 addresses apart" do
+      expect(described_class.network_for("192.0.2.1")).not_to eq(described_class.network_for("192.0.2.2"))
+    end
+  end
+
   describe "counter cache" do
     it "increments real_views_count on the article" do
       expect do

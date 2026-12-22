@@ -36,33 +36,56 @@ RSpec.describe Settings::SecurityController do
       end
     end
 
-    context "when the new email does not belong to a confirmed user" do
-      it "does not warn when re-confirming the same address", :queued_jobs do
-        user.update!(confirmed: false)
+    context "when the new email belongs to someone who hasn't confirmed it" do
+      it "renders the edit template with an error" do
+        create(:user, :unconfirmed, email: "pending@example.com")
 
-        expect { patch :update, params: { user: { email: user.email } } }
-          .not_to have_enqueued_mail(AccountMailer, :email_changed)
+        patch :update, params: { user: { email: "Pending@example.com " } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(user.reload).to be_confirmed
       end
+    end
 
-      it "warns the old address", :queued_jobs do
+    context "when there were too many changes in the last hour" do
+      it "sends no more codes" do
+        allow(described_class.cache_store).to receive(:increment).and_return(11)
+
+        patch :update, params: { user: { email: "newemail@example.com" } }
+        expect(MagicLink.count).to eq(0)
+        expect(response).to redirect_to(settings_security_path)
+        expect(flash[:error]).to eq("عدد المحاولات كبير، يرجى المحاولة لاحقًا")
+      end
+    end
+
+    context "when the new email isn't an address" do
+      it "renders the edit template with an error" do
+        patch :update, params: { user: { email: "not-an-email" } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(flash.now[:error]).to eq("البريد الإلكتروني غير صالح")
+        expect(MagicLink.count).to eq(0)
+      end
+    end
+
+    context "when the new email is free" do
+      it "sends it a code and leaves the account as it was until the code is entered" do
         old_email = user.email
 
-        expect { patch :update, params: { user: { email: "newemail@example.com" } } }
-          .to have_enqueued_mail(AccountMailer, :email_changed).with(user, old_email:)
-      end
-
-      it "creates a confirm_email magic link, updates email, and redirects" do
         patch :update, params: { user: { email: "newemail@example.com" } }
 
-        user.reload
-        expect(user.email).to eq("newemail@example.com")
-        expect(user.confirmed).to be false
+        expect(user.reload).to have_attributes(email: old_email, confirmed: true)
+        expect(user.magic_links.sole).to have_attributes(purpose: "confirm_email", email: "newemail@example.com")
+        expect(response).to redirect_to(session_magic_link_path)
+      end
+    end
 
-        expect(user.magic_links.count).to eq(1)
-        expect(user.magic_links.last).to be_confirm_email
+    context "when the account's own address isn't confirmed yet" do
+      it "sends it a new code" do
+        user.update!(confirmed: false)
 
-        expect(response).to redirect_to(settings_security_path)
-        expect(flash[:notice]).to eq("تم إرسال رمز التأكيد إلى بريدك الإلكتروني")
+        patch :update, params: { user: { email: user.email } }
+        expect(user.magic_links.sole.email).to eq(user.email)
+        expect(response).to redirect_to(session_magic_link_path)
       end
     end
   end
