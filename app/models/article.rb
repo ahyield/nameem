@@ -89,6 +89,16 @@ class Article < ApplicationRecord
     !published?
   end
 
+  # Signed key that opens a draft for anyone who has it, so the author can share it for review
+  # (see ArticleLinksHelper#share_link_url). It can't be guessed or worked out from the article's address.
+  def draft_key
+    signed_id(purpose: :draft_link)
+  end
+
+  def draft_key?(key)
+    key.present? && self.class.find_signed(key.to_s, purpose: :draft_link) == self
+  end
+
   def pick
     update(picked: true)
   end

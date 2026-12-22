@@ -15,6 +15,11 @@ class ArticlePolicy < ApplicationPolicy
     update?
   end
 
+  # Likes, comments and bookmarks wait until the article is published, even for readers with the draft link
+  def interact?
+    record.published?
+  end
+
   def show?
     if record.draft?
       edit?
