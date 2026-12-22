@@ -73,9 +73,9 @@ gem "thruster"
 
 group :development, :test do
   gem "debug", platforms: %i[mri windows]
-  # Pinned to the fix for edge Rails' frozen default_url_options (rspec/rspec-rails@9fb6f4f).
-  # Switch back to the released gem once 8.1 ships.
-  gem "rspec-rails", github: "rspec/rspec-rails", ref: "9fb6f4f0a3"
+  # Pinned to the fix for matching mails edge Rails enqueues with keyword arguments (rspec/rspec-rails#2957).
+  # Switch back to the released gem once a version after 8.1.0 ships.
+  gem "rspec-rails", github: "rspec/rspec-rails", ref: "43483d68b8"
 
   gem "factory_bot_rails"
 end
