@@ -4,6 +4,9 @@ module ArticleBodyHelper
   ARTICLE_TAGS = %w[p h1 h2 h3 blockquote a img iframe figure figcaption hr div span br strong em u s code pre].freeze
   ARTICLE_ATTRIBUTES = %w[href src class data-tweet-id frameborder allowfullscreen alt title dir style target rel width
                           height].freeze
+  # The players the editor can add (see app/javascript/lib/utils/validation_utils.js), and the policy in
+  # config/initializers/content_security_policy.rb allows
+  VIDEO_EMBED = %r{\Ahttps://(?:www\.youtube(?:-nocookie)?\.com/embed|player\.vimeo\.com/video)/[\w-]+(?:\?[^#\s]*)?\z}
   IMAGE_LIMIT = [1600, 1600].freeze
   BACKDROP_SIZE = [48, 48].freeze
   # Images narrower than this (width / height) would shrink to a strip under the height cap, so they get a
@@ -13,9 +16,10 @@ module ArticleBodyHelper
   # The article's HTML, sanitized, with its uploaded images served at a reading size (the original kept for the
   # image viewer) and sized up front so the page doesn't jump as they load. Cached until the article changes.
   def article_body(article)
-    Rails.cache.fetch([article, article.updated_at.to_f, "article_body/v4"]) do
+    Rails.cache.fetch([article, article.updated_at.to_f, "article_body/v5"]) do
       html = sanitize(article.content_html, tags: ARTICLE_TAGS, attributes: ARTICLE_ATTRIBUTES).to_s
       fragment = Nokogiri::HTML5.fragment(html)
+      fragment.css("iframe").each { |frame| frame.remove unless VIDEO_EMBED.match?(frame["src"].to_s) }
       fragment.css("img").each_with_index { |img, index| prepare_image(img, lazy: index.positive?) }
       fragment.css("hr").each { |divider| drop_empty_neighbours(divider) }
       fragment.to_html
