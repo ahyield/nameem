@@ -45,7 +45,7 @@ class UsersController < ApplicationController
     @pagy, @articles = pagy(@user.articles.published.order(published_at: :desc))
 
     respond_to do |format|
-      format.html
+      format.html { redirect_to user_path(@user) } # the list lives on the profile
       format.turbo_stream
     end
   end
@@ -57,7 +57,7 @@ class UsersController < ApplicationController
     @pagy, @articles = pagy(@user.articles.drafts.order(updated_at: :desc))
 
     respond_to do |format|
-      format.html
+      format.html { redirect_to user_path(@user) } # the list lives on the profile
       format.turbo_stream
     end
   end

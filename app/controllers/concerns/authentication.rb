@@ -14,13 +14,14 @@ module Authentication
 
   def resume_session
     if (session_record = find_session_by_cookie)
+      session_record.seen!
       Current.session = session_record
       true
     end
   end
 
   def find_session_by_cookie
-    Session.find_signed(cookies[:session_token])
+    Session.for_token(cookies[:session_token])
   end
 
   def start_new_session_for(user)

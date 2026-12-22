@@ -24,12 +24,18 @@ module Backup
 
     attr_reader :db_config, :backup_dir, :backup_file, :compressed_file, :timestamp, :bucket_name
 
+    # The password goes in the environment, since arguments show up in the process list
+    def mysqldump_env
+      { "MYSQL_PWD" => db_config[:password].to_s }
+    end
+
+    # Encrypted, but without checking the certificate: MySQL signs its own, which the client can't verify.
+    # These are options of the MariaDB client the production image installs.
     def mysqldump_args
       [
-        "mysqldump", "--protocol=TCP", "--skip-ssl",
+        "mysqldump", "--protocol=TCP", "--ssl", "--skip-ssl-verify-server-cert",
         "-u", db_config[:username].to_s,
         "-h", db_config[:host].to_s,
-        "-p#{db_config[:password]}",
         "-c", "-q",
         db_config[:database].to_s
       ]
@@ -41,7 +47,7 @@ module Backup
       Rails.logger.debug { "Running mysqldump for #{db_config[:database]}" }
 
       stderr_output = nil
-      status = Open3.popen3(*mysqldump_args) do |_stdin, stdout, stderr, wait_thr|
+      status = Open3.popen3(mysqldump_env, *mysqldump_args) do |_stdin, stdout, stderr, wait_thr|
         IO.copy_stream(stdout, backup_file)
         stderr_output = stderr.read
         wait_thr.value
