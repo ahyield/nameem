@@ -45,6 +45,27 @@ RSpec.describe "POST /api/views" do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "doesn't count views of a draft" do
+    draft = create(:article, :draft)
+
+    expect { record_view(viewable_type: "Article", viewable_id: draft.id, visitor_id: "visitor-1") }
+      .not_to change(PageView, :count)
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "stops counting new visitors from a network that sent too many today" do
+    stub_const("PageView::NETWORK_DAILY_LIMIT", 2)
+    2.times { |i| record_view(viewable_type: "Article", viewable_id: article.id, visitor_id: "visitor-#{i}") }
+
+    expect { record_view(viewable_type: "Article", viewable_id: article.id, visitor_id: "one-more") }
+      .not_to(change { article.reload.real_views_count })
+    expect(response).to have_http_status(:too_many_requests)
+
+    # Someone already counted is still recognized
+    record_view(viewable_type: "Article", viewable_id: article.id, visitor_id: "visitor-1", read: true)
+    expect(response).to have_http_status(:ok)
+  end
+
   describe "reads" do
     it "marks the visitor's view as a read once" do
       record_view(viewable_type: "Article", viewable_id: article.id, visitor_id: "visitor-1")
