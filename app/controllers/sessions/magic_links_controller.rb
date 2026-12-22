@@ -13,30 +13,44 @@ module Sessions
     def show; end
 
     def create
-      magic_link = MagicLink.consume(params[:code])
-
-      if magic_link.nil? || magic_link.user.email != email_address_pending_authentication
-        flash.now[:error] = "الرمز غير صحيح أو منتهي الصلاحية"
-        return render :show, status: :unprocessable_content
-      end
-
-      cookies.delete(:pending_authentication_token)
+      magic_link = MagicLink.consume(params[:code], email: email_address_pending_authentication)
+      return reject_code("الرمز غير صحيح أو منتهي الصلاحية") if magic_link.nil?
 
       case magic_link.purpose
       when "sign_up"
-        start_new_session_for(magic_link.user)
-        redirect_to new_signups_completion_path
+        finish_with(magic_link.user, new_signups_completion_path)
       when "confirm_email"
-        magic_link.user.update!(confirmed: true)
-        start_new_session_for(magic_link.user)
-        redirect_to root_path, notice: "تم تأكيد بريدك الإلكتروني"
+        confirm_email(magic_link)
       else # sign_in
-        start_new_session_for(magic_link.user)
-        redirect_to root_path
+        finish_with(magic_link.user, root_path)
       end
     end
 
     private
+
+    # Moves the account to the address the code was sent to, and tells the old address
+    def confirm_email(magic_link)
+      user = magic_link.user
+      old_email = user.email
+
+      if user.update(email: magic_link.email, confirmed: true)
+        AccountMailer.email_changed(user, old_email:).deliver_later unless old_email == user.email
+        finish_with(user, root_path, notice: "تم تأكيد بريدك الإلكتروني")
+      else
+        reject_code(user.errors.full_messages.to_sentence)
+      end
+    end
+
+    def finish_with(user, path, **)
+      cookies.delete(:pending_authentication_token)
+      start_new_session_for(user) unless Current.user == user
+      redirect_to(path, **)
+    end
+
+    def reject_code(message)
+      flash.now[:error] = message
+      render :show, status: :unprocessable_content
+    end
 
     def ensure_pending_authentication_exists
       redirect_to login_path if email_address_pending_authentication.blank?

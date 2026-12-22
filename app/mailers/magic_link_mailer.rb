@@ -15,6 +15,6 @@ class MagicLinkMailer < ApplicationMailer
     @magic_link = magic_link
     @copy = COPY.fetch(magic_link.purpose, COPY["sign_in"])
 
-    mail_user magic_link.user, category: :account, subject: "#{@copy[:subject]}: #{magic_link.code}"
+    mail_user magic_link.user, category: :account, to: magic_link.email, subject: "#{@copy[:subject]}: #{magic_link.code}"
   end
 end

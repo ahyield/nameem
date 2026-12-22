@@ -1,35 +1,39 @@
 module Settings
   class SecurityController < ApplicationController
+    include Authentication::ViaMagicLink
+
+    rate_limit to: 10, within: 1.hour, by: -> { current_user.id }, only: :update, with: lambda {
+      redirect_to settings_security_path, flash: { error: "عدد المحاولات كبير، يرجى المحاولة لاحقًا" }
+    }
+
     def edit
       @user = current_user
     end
 
+    # The account keeps its address until the code sent to the new one is entered
+    # (see Sessions::MagicLinksController), so a typo can't lock anyone out
     def update
       @user = current_user
-      return head :ok if @user.email == user_params[:email] && @user.confirmed?
+      new_email = User.normalize_value_for(:email, user_params[:email].to_s)
+      return head :ok if @user.email == new_email && @user.confirmed?
 
-      user_by_email = User.find_by(email: user_params[:email])
-
-      if user_by_email&.confirmed?
-        flash.now[:error] = "هذا المستخدم موجود بالفعل"
+      if (error = email_error(new_email))
+        flash.now[:error] = error
         render :edit, status: :unprocessable_content
       else
-        change_email(user_params[:email])
-
-        flash[:notice] = "تم إرسال رمز التأكيد إلى بريدك الإلكتروني"
-        redirect_to settings_security_path
+        magic_link = @user.send_magic_link(purpose: :confirm_email, email: new_email)
+        redirect_to_magic_link_verification(magic_link)
       end
     end
 
     private
 
-    # The new address must be confirmed with a code; the old one hears about the change
-    def change_email(new_email)
-      old_email = @user.email
-      @user.update(confirmed: false)
-      @user.update(email: new_email)
-      AccountMailer.email_changed(@user, old_email:).deliver_later unless old_email == @user.email
-      @user.send_magic_link(purpose: :confirm_email)
+    def email_error(email)
+      if !email.match?(URI::MailTo::EMAIL_REGEXP)
+        "البريد الإلكتروني غير صالح"
+      elsif User.where.not(id: @user.id).exists?(email:)
+        "هذا المستخدم موجود بالفعل"
+      end
     end
 
     def user_params
