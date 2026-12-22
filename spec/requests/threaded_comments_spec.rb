@@ -110,6 +110,26 @@ RSpec.describe "Threaded Comments" do
     end
   end
 
+  describe "POST /:slug/:uuid/comments with a parent from elsewhere" do
+    before { authenticate_user(commenter) }
+
+    def reply_to(parent_id)
+      post user_article_comments_path(slug: author, uuid: article),
+           params: { comment: { body: "رد", parent_id: } },
+           as:     :turbo_stream
+    end
+
+    it "refuses a parent on another article, or one that doesn't exist" do
+      elsewhere = create(:comment, article: create(:article, :published, :comments_disabled))
+      reply_elsewhere = create(:comment, article: elsewhere.article, parent: elsewhere)
+
+      [elsewhere.id, reply_elsewhere.id, 0].each do |parent_id|
+        expect { reply_to(parent_id) }.not_to change(Comment, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+  end
+
   describe "POST /:slug/:uuid/comments with reply-to-reply (collapse)" do
     before { authenticate_user(commenter) }
 

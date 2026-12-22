@@ -28,6 +28,23 @@ RSpec.describe "Search" do
       expect(response.body).not_to include("مسودة مقالة")
     end
 
+    it "takes any punctuation, on the page and in autocomplete" do
+      ["*", "%", "a(b", "C++", "\"*", "a@b", "+-", "~<>"].each do |query|
+        get "/search", params: { q: query }
+        expect(response).to have_http_status(:success)
+
+        get "/search/autocomplete", params: { q: query }
+        expect(response).to have_http_status(:success)
+      end
+    end
+
+    it "finds an article when the query has symbols around its words" do
+      create(:article, :published, title: "تعلم البرمجة بلغة C++")
+
+      get "/search", params: { q: "C++" }
+      expect(response.body).to include("تعلم البرمجة بلغة C++")
+    end
+
     it "finds users by name" do
       create(:user, first_name: "أحمد", last_name: "محمد")
 

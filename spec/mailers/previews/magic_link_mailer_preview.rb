@@ -15,6 +15,6 @@ class MagicLinkMailerPreview < ActionMailer::Preview
   private
 
   def code_for(purpose)
-    MagicLinkMailer.verification_code(MagicLink.new(user: User.first!, code: "AB12CD", purpose:))
+    MagicLinkMailer.verification_code(MagicLink.new(user: User.first!, email: User.first!.email, code: "AB12CD", purpose:))
   end
 end

@@ -102,8 +102,9 @@ class User < ApplicationRecord
   validate :slug_is_not_reserved
   validate :correct_avatar_mime_type
 
-  def send_magic_link(purpose:)
-    magic_link = magic_links.create!(purpose: purpose)
+  # The code goes to the account's address, or to the new one when changing it
+  def send_magic_link(purpose:, email: self.email)
+    magic_link = magic_links.create!(purpose:, email:)
     MagicLinkMailer.verification_code(magic_link).deliver_later
     magic_link
   end
@@ -141,7 +142,7 @@ class User < ApplicationRecord
   end
   private_class_method :suggestion_tiers
 
-  # Suspended users can sign in and read, but not publish, comment or like
+  # Suspended users can sign in and read, and undo what they did before, but nothing else
   def suspended?
     suspended_at.present?
   end

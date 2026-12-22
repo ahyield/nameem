@@ -16,6 +16,24 @@ RSpec.describe Session do
     end
   end
 
+  describe "expiry" do
+    it "ends after 90 days without a visit" do
+      session = create(:session, updated_at: 91.days.ago)
+      recent = create(:session, updated_at: 89.days.ago)
+
+      expect(described_class.for_token(session.signed_id)).to be_nil
+      expect(described_class.for_token(recent.signed_id)).to eq(recent)
+    end
+
+    it "starts over with a visit, recorded at most once a day" do
+      session = create(:session, updated_at: 2.days.ago)
+      session.seen!
+      expect(session.updated_at).to be_within(5.seconds).of(Time.current)
+
+      expect { session.seen! }.not_to(change(session, :updated_at))
+    end
+  end
+
   describe "signed_id" do
     it "can be found via find_signed round-trip" do
       session = create(:session)

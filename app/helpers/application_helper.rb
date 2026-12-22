@@ -34,6 +34,8 @@ module ApplicationHelper
   end
 
   def short_date(date)
+    return "" if date.nil?
+
     if date.to_date.year == Time.zone.today.year
       l date.to_date, format: :short, locale: :ar
     else
