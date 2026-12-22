@@ -142,7 +142,7 @@ class User < ApplicationRecord
   end
   private_class_method :suggestion_tiers
 
-  # Suspended users can sign in and read, but not publish, comment or like
+  # Suspended users can sign in and read, and undo what they did before, but nothing else
   def suspended?
     suspended_at.present?
   end
